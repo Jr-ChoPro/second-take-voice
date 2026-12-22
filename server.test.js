@@ -11,6 +11,8 @@ test('signed webhook, relay authentication, coaching, revision and reset',async 
   const request=sig=>fetch('http://'+host+'/voice',{method:'POST',headers:{'X-Twilio-Signature':sig},body:new URLSearchParams(data)})
   assert.equal((await request('wrong')).status,403)
   const xml=await (await request(twilio.getExpectedTwilioSignature(secret,origin+'/voice',data))).text()
+  assert.match(xml,/ttsProvider="Google"/)
+  assert.match(xml,/voice="en-US-Chirp3-HD-Aoede"/)
   const path=xml.match(/\/relay\/[a-f0-9-]+/)[0]
   const ws=new WS('ws://'+host+path)
   t.after(()=>ws.terminate())

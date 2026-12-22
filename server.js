@@ -35,7 +35,7 @@ function build(origin, secret, respond=coach) {
       tickets.set(path,fields.CallSid)
       setTimeout(()=>tickets.delete(path),45000).unref()
       const xml=new twilio.twiml.VoiceResponse()
-      xml.connect().conversationRelay({url:origin.replace('https:','wss:')+path,language:'en-US',welcomeGreeting:greeting,interruptible:'speech'})
+      xml.connect().conversationRelay({url:origin.replace('https:','wss:')+path,language:'en-US',ttsProvider:'Google',voice:'en-US-Chirp3-HD-Aoede',welcomeGreeting:greeting,interruptible:'speech'})
       xml.hangup()
       res.writeHead(200,{'Content-Type':'text/xml','Cache-Control':'no-store'}).end(xml.toString())
     } catch {res.writeHead(400).end()}

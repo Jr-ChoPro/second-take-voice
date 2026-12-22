@@ -13,27 +13,32 @@
 <section><div class="row"><small id="role"></small><button id="play">▶ Listen to scene</button></div><p id="line"></p></section>
 <div class="grid"><article><span class="label">Take 01</span><blockquote id="first"></blockquote><small id="risk"></small></article><article><span class="label">Take 02</span><blockquote id="second"></blockquote><small id="gain"></small></article></div>
 <aside><b>Coach · </b><span id="note"></span></aside></div>
-<footer><span>Sample dialogue · Browser narration · No live call</span><span>On the phone, say “example”, “repeat” or “switch”.</span></footer>
+<footer><span>Sample dialogue · AI voice preview · No live call</span><span>On the phone, say “example”, “repeat” or “switch”.</span></footer>
 </main>
 <script>
 const data=[
-['Client · The full report needs more time','My meeting starts at five. Can I get the whole report by then?','No, sorry.','No next step','I can only send a summary today. Would that work?','A clear offer','You kept the deadline honest and gave the client something to use in the meeting. Invite them to tell you what matters most.'],
+['Client · The full report needs more time','My meeting starts at five. Can I get the whole report by then?','No, sorry.','No next step','I can only send a summary today. Would that work?','A clear offer','You kept a deadline honest and gave the client something to use in the meeting. Invite them to tell you what matters most.'],
 ['Manager · Only one task fits today','Can you take on the slides and still finish the budget?','Yes, I can do both today.','An impossible promise','I can finish one today. Should I prioritize the budget or the slides?','A shared decision','You named the tradeoff and asked your manager to set the priority. Neither task has silently slipped.'],
 ['Receptionist · Protect your existing booking','Friday is full. Should I cancel your booking?','Could you check another day?','Cancellation left open','Please keep my original booking. Could we check other dates?','A clear condition','You made it clear what needs to stay in place before looking for another date.']
 ]
-const el=id=>document.getElementById(id),tabs=[...document.querySelectorAll('nav button')],speech=window.speechSynthesis
-let active=0,playing=false,run=0
-function stop(){run++;playing=false;speech?.cancel();el('play').textContent='▶ Listen to scene'}
-function choose(i){stop();active=i;tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));['role','line','first','risk','second','gain','note'].forEach((id,j)=>el(id).textContent=data[i][j])}
+const el=id=>document.getElementById(id),tabs=[...document.querySelectorAll('nav button')]
+const sources=['audio/0.mp3','audio/1.mp3','audio/2.mp3']
+const player=new Audio()
+let active=0
+function resetButton(){el('play').textContent='▶ Listen to scene'}
+function stop(){player.pause();player.currentTime=0;resetButton()}
+function choose(i){
+ stop();active=i;player.src=sources[i]
+ tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+ ;['role','line','first','risk','second','gain','note'].forEach((id,j)=>el(id).textContent=data[i][j])
+}
 tabs.forEach((b,i)=>b.onclick=()=>choose(i))
-el('play').disabled=!speech
-el('play').onclick=()=>{
- if(playing)return stop()
- const n=++run,d=data[active];playing=true;el('play').textContent='■ Stop'
- const lines=[d[1],'First take. '+d[2],'Second take. '+d[4],'Coach. '+d[6]]
- function next(){if(n!==run)return;if(!lines.length)return stop()
- const u=new SpeechSynthesisUtterance(lines.shift());u.lang='en-US';u.rate=.96;u.onend=next;u.onerror=()=>{if(n===run)stop()};speech.speak(u)}
- next()
+player.onended=resetButton
+el('play').onclick=async()=>{
+ if(!player.paused){stop();return}
+ const start=active
+ try{await player.play();if(start===active&&!player.paused)el('play').textContent='■ Stop'}
+ catch(e){if(start===active&&e.name!=='AbortError')el('play').textContent='▶ Retry audio'}
 }
 choose(0)
 </script></html>
