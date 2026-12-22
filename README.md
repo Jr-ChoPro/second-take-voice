@@ -10,3 +10,10 @@ Twilio signs the incoming POST. The server validates it, returns ConversationRel
 
 ## Privacy and testing
 Use fictional details only. Twilio processes calls and Google receives the practice text. Provider retention policies apply. The app does not record audio or persist transcripts. Automated tests use a synthetic signature, local WebSocket and simulated coach. Test a live call separately, including interruptions and hangup. AI-assisted implementation.
+
+## Practice room
+Open [walkthrough.html](walkthrough.html) locally for a scripted, browser-narrated comparison. It sends no requests to our server and is separate from the phone service.
+
+On the call, say **deadline**, **workload** or **booking** to choose a scene. **Switch** rotates scenes and clears prior answers. **Example** offers a reviewed reply. **Repeat** replays the last line. **Reset** clears the current rehearsal. **Stop** ends it.
+
+Gemini returns short evidence spans for a boundary, alternative, check-in or overcommitment. The server verifies each span against the corresponding transcript before choosing reviewed voice lines. This prevents model-written promises from being read aloud. Classification can still miss nuance. The app is for practice, and does not change bookings, send messages or make real commitments.
